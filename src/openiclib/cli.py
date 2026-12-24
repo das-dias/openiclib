@@ -111,7 +111,7 @@ async def _discover_async(source: str, output: Path, dry_run: bool) -> None:
     if _KNOWN_REPOS_PATH.exists():
         known_urls = [
             line.strip()
-            for line in _KNOWN_REPOS_PATH.read_text().splitlines()
+            for line in _KNOWN_REPOS_PATH.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.startswith("#")
         ]
 
@@ -150,7 +150,7 @@ async def _discover_async(source: str, output: Path, dry_run: bool) -> None:
         if item.get("last_updated"):
             item["last_updated"] = item["last_updated"].isoformat()
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(data, indent=2) + "\n")
+    output.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     click.echo(f"Written to {output}")
 
 
@@ -185,7 +185,7 @@ def classify(
 
     from openiclib.keyword_classifier import classify_candidate
 
-    candidates = json.loads(input_path.read_text())
+    candidates = json.loads(input_path.read_text(encoding="utf-8"))
     click.echo(f"Loaded {len(candidates)} candidate(s) from {input_path}")
 
     if output_path.exists():

@@ -132,13 +132,13 @@ def db_from_proto(proto: DesignDatabaseProto) -> DesignDatabase:
 
 
 def load_database(path: Path = DEFAULT_DB_PATH) -> DesignDatabase:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return DesignDatabase.model_validate_json(f.read())
 
 
 def save_database(db: DesignDatabase, path: Path = DEFAULT_DB_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(db.model_dump_json(indent=2))
         f.write("\n")
 

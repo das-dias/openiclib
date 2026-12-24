@@ -13,20 +13,20 @@ def on_pre_build(*, config: MkDocsConfig) -> None:
     if not db_path.exists():
         return
 
-    with open(db_path) as f:
+    with open(db_path, encoding="utf-8") as f:
         db = json.load(f)
 
     designs = db.get("designs", [])
 
     catalog_path = Path(config.docs_dir) / "library.md"
-    catalog_path.write_text(_render_catalog(designs))
+    catalog_path.write_text(_render_catalog(designs), encoding="utf-8")
 
     stats_path = Path(config.docs_dir) / "stats.md"
-    stats_path.write_text(_render_stats(designs))
+    stats_path.write_text(_render_stats(designs), encoding="utf-8")
 
     assets_dir = Path(config.docs_dir) / "assets"
     assets_dir.mkdir(exist_ok=True)
-    (assets_dir / "designs.json").write_text(json.dumps(db, indent=2))
+    (assets_dir / "designs.json").write_text(json.dumps(db, indent=2), encoding="utf-8")
 
 
 def _render_catalog(designs: list[dict]) -> str:

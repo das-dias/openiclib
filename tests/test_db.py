@@ -1,3 +1,4 @@
+import builtins
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -64,6 +65,23 @@ class TestSaveLoad:
     def test_load_nonexistent_raises(self, tmp_path):
         with pytest.raises(FileNotFoundError):
             load_database(tmp_path / "nonexistent.json")
+
+    def test_utf8_roundtrip_under_gbk_default_locale(self, tmp_path, sample_db, monkeypatch):
+        """DB I/O must be UTF-8 even when the platform default encoding is GBK."""
+        unicode_design = sample_db.designs[0].model_copy(
+            update={"summary": "40-GHz bandwidth — 33% fewer cells"}
+        )
+        unicode_db = sample_db.model_copy(update={"designs": [unicode_design]})
+
+        def gbk_default_open(file, mode="r", *args, **kwargs):
+            kwargs.setdefault("encoding", "cp936")
+            return builtins.open(file, mode, *args, **kwargs)
+
+        monkeypatch.setattr("openiclib.db.open", gbk_default_open, raising=False)
+
+        db_path = tmp_path / "designs.json"
+        save_database(unicode_db, db_path)
+        assert load_database(db_path) == unicode_db
 
 
 class TestProtobufRoundtrip:
