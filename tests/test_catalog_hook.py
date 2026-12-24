@@ -36,7 +36,7 @@ def _setup_env(tmp_path: Path) -> tuple[Path, MagicMock]:
             }
         ],
     }
-    (data_dir / "designs.json").write_text(json.dumps(db))
+    (data_dir / "designs.json").write_text(json.dumps(db), encoding="utf-8")
 
     config = MagicMock()
     config.docs_dir = str(docs_dir)
@@ -49,7 +49,7 @@ def test_generates_catalog(tmp_path):
 
     catalog = docs_dir / "library.md"
     assert catalog.exists()
-    content = catalog.read_text()
+    content = catalog.read_text(encoding="utf-8")
     assert "Test LNA" in content
     assert "design-card" in content
     assert "filter-pdk" in content
@@ -61,7 +61,7 @@ def test_generates_stats(tmp_path):
 
     stats = docs_dir / "stats.md"
     assert stats.exists()
-    content = stats.read_text()
+    content = stats.read_text(encoding="utf-8")
     assert "Design Statistics" in content
     assert "echarts" in content
     assert "Designs by PDK" in content
@@ -73,7 +73,7 @@ def test_generates_designs_json(tmp_path):
 
     designs_json = docs_dir / "assets" / "designs.json"
     assert designs_json.exists()
-    data = json.loads(designs_json.read_text())
+    data = json.loads(designs_json.read_text(encoding="utf-8"))
     assert len(data["designs"]) == 1
 
 
@@ -81,7 +81,7 @@ def test_card_has_source_link(tmp_path):
     docs_dir, config = _setup_env(tmp_path)
     on_pre_build(config=config)
 
-    content = (docs_dir / "library.md").read_text()
+    content = (docs_dir / "library.md").read_text(encoding="utf-8")
     assert 'href="https://github.com/org/repo"' in content
     assert "org/repo" in content
 
@@ -90,7 +90,7 @@ def test_card_has_badges(tmp_path):
     docs_dir, config = _setup_env(tmp_path)
     on_pre_build(config=config)
 
-    content = (docs_dir / "library.md").read_text()
+    content = (docs_dir / "library.md").read_text(encoding="utf-8")
     assert "badge-pdk" in content
     assert "badge-class" in content
     assert "badge-proven" in content
@@ -100,7 +100,7 @@ def test_card_has_specs(tmp_path):
     docs_dir, config = _setup_env(tmp_path)
     on_pre_build(config=config)
 
-    content = (docs_dir / "library.md").read_text()
+    content = (docs_dir / "library.md").read_text(encoding="utf-8")
     assert "card-spec" in content
     assert "gain" in content
     assert "10 dB" in content
@@ -110,7 +110,7 @@ def test_stats_charts_present(tmp_path):
     docs_dir, config = _setup_env(tmp_path)
     on_pre_build(config=config)
 
-    content = (docs_dir / "stats.md").read_text()
+    content = (docs_dir / "stats.md").read_text(encoding="utf-8")
     assert "Designs by Circuit Class" in content
     assert "Designs by Circuit Type" in content
     assert "Silicon Proven Status" in content
@@ -134,7 +134,7 @@ def test_empty_designs(tmp_path):
     data_dir.mkdir()
 
     db = {"version": "1.0.0", "generated_at": "2025-01-01T00:00:00Z", "designs": []}
-    (data_dir / "designs.json").write_text(json.dumps(db))
+    (data_dir / "designs.json").write_text(json.dumps(db), encoding="utf-8")
 
     config = MagicMock()
     config.docs_dir = str(docs_dir)
@@ -142,5 +142,5 @@ def test_empty_designs(tmp_path):
 
     assert (docs_dir / "library.md").exists()
     assert (docs_dir / "stats.md").exists()
-    content = (docs_dir / "stats.md").read_text()
+    content = (docs_dir / "stats.md").read_text(encoding="utf-8")
     assert "**0** designs" in content
